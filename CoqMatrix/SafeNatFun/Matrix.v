@@ -39,7 +39,7 @@ Section Def.
 
   (** We define a _matrix_ as a record which contain only one filed _matf_,
       and that is a function of "nat -> nat -> A" type.
-      Meanwhile, we give two arguments r and c as the parts of mat type to represent 
+      Meanwhile, we give two arguments r and c as the parts of mat type to represent
       the rows and columns of a matrix. *)
   Record mat {A} (r c : nat) :=
     mk_mat {
@@ -48,7 +48,7 @@ Section Def.
 
   (** square matrix *)
   Definition smat {A} n := @mat A n n.
-  
+
 End Def.
 
 Arguments mk_mat {A r c}.
@@ -61,24 +61,24 @@ Section meq.
 
   Context `{Equiv_Aeq : Equivalence A Aeq}.
   Infix "==" := Aeq : A_scope.
-  
+
   (** Two matrices are considered equal if each corresponding element
       whose index is in the bounds is equal.  *)
-  Definition meq {r c : nat} (m1 m2 : mat r c) : Prop := 
+  Definition meq {r c : nat} (m1 m2 : mat r c) : Prop :=
     forall i j, i < r -> j < c -> matf m1 i j == matf m2 i j.
   Infix "==" := meq : mat_scope.
-  
+
   Lemma meq_refl : forall {r c} (m : mat r c), m == m.
   Proof.
     intros. intros i j Hi Hj. easy.
   Qed.
-  
+
   Lemma meq_sym : forall {r c} (m1 m2 : mat r c), m1 == m2 -> m2 == m1.
   Proof.
     intros r c m1 m2 H1. unfold meq in *. intros i j Hi Hj.
     apply symmetry. apply H1; auto.
   Qed.
-  
+
   Lemma meq_trans : forall {r c} (m1 m2 m3 : mat r c),  m1 == m2 -> m2 == m3 -> m1 == m3.
   Proof.
     intros r c m1 m2 m3 H1 H2. unfold meq in *. intros i j Hi Hj.
@@ -94,13 +94,13 @@ Section meq.
   Qed.
 
   Global Existing Instance meq_equiv.
-  
+
   (** Meq is decidable *)
   Lemma meq_dec {Dec_Aeq : Decidable Aeq} : forall {r c}, Decidable (@meq r c).
   Proof.
     intros. constructor. intros. apply seq2eq_dec.
   Qed.
-  
+
 End meq.
 
 (* ==================================== *)
@@ -117,7 +117,7 @@ Section mnth.
   (* Safe access (any index is accepted, we will use valid index only) *)
   Definition mnth {r c} (m : mat r c) (i j : nat) : A :=
     if (i <? r) && (j <? c)
-    then m$i$j
+    then m $ i $ j
     else Azero.
   Notation "m ! i ! j " := (mnth m i j) : mat_scope.
 
@@ -127,9 +127,9 @@ Section mnth.
     intros. unfold mnth.
     destruct (Nat.ltb_spec0 i r), (Nat.ltb_spec0 j c); simpl; auto; try easy.
   Qed.
-  
+
   Lemma meq_iff_mnth : forall {r c : nat} (m1 m2 : mat r c),
-      m1 == m2 <-> 
+      m1 == m2 <->
         (forall i j, i < r -> j < c -> (m1!i!j == m2!i!j)%A).
   Proof.
     intros. unfold mnth. unfold meq. split; intros.
@@ -139,7 +139,7 @@ Section mnth.
   Qed.
 
   Lemma meq_iff_mnth_raw : forall {r c : nat} (m1 m2 : mat r c),
-      m1 == m2 <-> 
+      m1 == m2 <->
         (forall i j, i < r -> j < c -> (m1$i$j == m2$i$j)%A).
   Proof.
     intros. rewrite meq_iff_mnth. unfold mnth. split; intros.
@@ -183,8 +183,8 @@ Ltac solve_mnth :=
 (** Some modification of this tactic:
 1. use a alternate lemma NatExt.lt_S_n instead of lt_S_n,
    because Coq report it is deprecated since 8.16
-2. disable "clear Hi, clear Hj", because these two conditions are needed in 
-   some cases. 
+2. disable "clear Hi, clear Hj", because these two conditions are needed in
+   some cases.
 3. call "mat_to_fun" first, to unpack the mat structure to a function
  *)
 
@@ -243,7 +243,7 @@ Section mrow.
     rewrite nth_map_seq; auto.
     rewrite Nat.add_0_r. rewrite mnth_eq_mnth_raw; easy.
   Qed.
-  
+
 End mrow.
 
 
@@ -256,7 +256,7 @@ Section l2m_m2l.
   Infix "==" := (eqlistA (eqlistA Aeq)) : dlist_scope.
   Infix "==" := (meq (Aeq:=Aeq)) : mat_scope.
   (* Notation "m ! i ! j " := (mnth (Azero:=Azero) m i j) : mat_scope. *)
-  
+
   (** list list to mat.
       Note: we need manually specify the dimension of the matrix. *)
   Definition l2m {r c} (dl : list (list A)) : mat r c :=
@@ -264,7 +264,7 @@ Section l2m_m2l.
               if (i <? r) && (j <? c) then
                 nth j (nth i dl []) Azero
               else Azero).
-  
+
   (** mat to list list *)
   Definition m2l {r c} (m : mat r c) : list (list A) :=
     map (fun i => (map (fun j => m$i$j) (seq 0 c))) (seq 0 r).
@@ -273,7 +273,7 @@ Section l2m_m2l.
   Proof.
     intros. unfold m2l. rewrite map_length, seq_length. auto.
   Qed.
-  
+
   Lemma m2l_width : forall {r c} (m : mat r c), width (m2l m) c.
   Proof.
     intros. unfold width,m2l.
@@ -306,12 +306,12 @@ Section l2m_m2l.
     rewrite (dlist_eq_iff_nth_nth r c (Azero:=Azero)); auto.
     intros. specialize (H4 i j H3 H5). solve_mnth.
   Qed.
-  
+
   Lemma l2m_surj : forall {r c} (m : mat r c), (exists d, l2m d == m).
   Proof.
     intros. exists (@m2l r c m). apply l2m_m2l_id.
   Qed.
-  
+
   Lemma m2l_inj : forall {r c} (m1 m2 : mat r c), ~(m1 == m2) -> ~(m2l m1 == m2l m2)%dlist.
   Proof.
     intros. destruct m1 as [m1], m2 as [m2]. unfold meq in *; simpl in *.
@@ -324,7 +324,7 @@ Section l2m_m2l.
     - apply width_map. intros. autorewrite with list; auto.
     - apply width_map. intros. autorewrite with list; auto.
   Qed.
-  
+
   Lemma m2l_surj : forall {r c} (d : list (list A)),
       length d = r -> width d c -> (exists m, (@m2l r c m == d)%dlist).
   Proof.
@@ -352,7 +352,7 @@ Section mcol.
       end in
     f r 0
   .
-  
+
 End mcol.
 
 (* Let m1 := @l2m _ 0 3 3 [[1;2;3];[4;5;6];[7;8;9]]. *)
@@ -369,7 +369,7 @@ Section mshift.
   Infix "==" := (eqlistA (eqlistA Aeq)) : dlist_scope.
   Infix "==" := (meq (Aeq:=Aeq)) : mat_scope.
   (* Notation "m ! i ! j " := (mnth (Azero:=Azero) m i j) : mat_scope. *)
-  
+
   (** left shift column.
       [[1;2;3];[4;5;6];[7;8;9] ==1==> [[2;3;0];[5;6;0];[8;9;0] *)
   Definition mcshl {r c} (m : @mat A r c) (k : nat) : mat r c :=
@@ -405,7 +405,7 @@ Section SpecifyDims.
 
   Notation mat := (@mat A).
   Notation l2m := (l2m (Azero:=Azero)).
-  
+
   Definition mk_mat_0_c c : mat 0 c := l2m [].
 
   Definition mk_mat_1_1 (a11 : A) : mat 1 1 := l2m [[a11]].
@@ -413,12 +413,12 @@ Section SpecifyDims.
   Definition mk_mat_1_3 (a11 a12 a13 : A) : mat 1 3 := l2m [[a11;a12;a13]].
   Definition mk_mat_1_4 (a11 a12 a13 a14 : A) : mat 1 4 := l2m [[a11;a12;a13;a14]].
   Definition mk_mat_1_c c (l : list A) : mat 1 c := l2m [l].
-  
+
   Definition mk_mat_r_0 r : mat r 0 := l2m [].
 
   Definition mk_mat_2_1 (a11 a21 : A) : mat 2 1 := l2m [[a11];[a21]].
   Definition mk_mat_2_2 (a11 a12 a21 a22 : A) : mat 2 2 := l2m [[a11;a12];[a21;a22]].
-  
+
   Definition mk_mat_3_1 (a11 a21 a31 : A) : mat 3 1 := l2m [[a11];[a21];[a31]].
   Definition mk_mat_3_3 (a11 a12 a13 a21 a22 a23 a31 a32 a33 : A) : mat 3 3 :=
     l2m [[a11;a12;a13]; [a21;a22;a23]; [a31;a32;a33]].
@@ -428,10 +428,10 @@ Section SpecifyDims.
   Definition mk_mat_4_4 (a11 a12 a13 a14 a21 a22 a23 a24
                            a31 a32 a33 a34 a41 a42 a43 a44 : A) : mat 4 4 :=
     l2m [[a11;a12;a13;a14]; [a21;a22;a23;a24];[a31;a32;a33;a34]; [a41;a42;a43;a44]].
-  
+
   Definition mk_mat_r_1 r (l : list A) : mat r 1 :=
     mk_mat (fun i j : nat => if (j =? 0)%nat then (nth i l Azero) else Azero).
-  
+
 End SpecifyDims.
 
 
@@ -443,31 +443,31 @@ Section Map.
   Infix "==" := Aeq : A_scope.
   Infix "==" := (meq (Aeq:=Aeq)) : mat_scope.
   (* Notation "m ! i ! j " := (mnth (Azero:=Azero) m i j) : mat_scope. *)
-  
+
   Definition mmap {r c} (f : A -> A) (m : mat r c) : mat r c :=
     mk_mat (fun i j => f (m $ i $ j)).
-  
+
   Definition mmap2 {r c} (f : A -> A -> A) (m1 m2 : mat r c) : mat r c :=
     mk_mat (fun i j => f (m1 $ i $ j) (m2 $ i $ j)).
-  
+
   Lemma mmap2_comm : forall {r c} (f : A -> A -> A)
                        (f_comm : forall a b : A, (f a b == f b a)%A)
-                       (m1 m2 : mat r c), 
+                       (m1 m2 : mat r c),
       mmap2 f m1 m2 == mmap2 f m2 m1.
   Proof.
     intros r c f H1. intros m1 m2.
     unfold mmap2, meq. intros i j Hi Hj. apply H1.
   Qed.
-  
+
   Lemma mmap2_assoc : forall {r c} (f : A -> A -> A)
                         (f_assoc : forall a b c, (f (f a b) c == f a (f b c))%A)
-                        (m1 m2 m3 : mat r c), 
+                        (m1 m2 m3 : mat r c),
       mmap2 f (mmap2 f m1 m2) m3 == mmap2 f m1 (mmap2 f m2 m3).
   Proof.
     intros r c f H1. intros m1 m2 m3.
     unfold mmap2, meq, mnth; simpl. intros i j Hi Hj. solve_mnth.
   Qed.
-  
+
 End Map.
 
 
@@ -476,7 +476,7 @@ End Map.
 Section mtrans.
   Context `{Equiv_Aeq : Equivalence A Aeq} {Azero Aone : A}.
   Infix "==" := (meq (Aeq:=Aeq)) : mat_scope.
-  
+
   Definition mtrans {r c} (m : @mat A r c): mat c r :=
     mk_mat (fun i j => m$j$i).
   Notation "m \T" := (mtrans m) : mat_scope.
@@ -503,11 +503,11 @@ Section mat0_mat1.
   Lemma mtrans_mat0_eq_mat0 : forall {r c : nat}, (mat0 r c)\T == mat0 c r.
   Proof. lma. Qed.
 
-  
+
   (** *** Identity matrix *)
   Definition mat1 (n : nat) : mat n n :=
     mk_mat (fun i j => if (i =? j)%nat then Aone else Azero).
-  
+
   (** mat1\T = mat1 *)
   Lemma mtrans_mat1_eq_mat1 : forall {n : nat}, (mat1 n)\T == (mat1 n).
   Proof.
@@ -555,18 +555,18 @@ Section malg.
   Qed.
 
   (** mat0 + m = m *)
-  Lemma madd_0_l : forall {r c} (m : mat r c), mat0 Azero r c + m == m. 
+  Lemma madd_0_l : forall {r c} (m : mat r c), mat0 Azero r c + m == m.
   Proof.
     lma. monoid_simpl.
   Qed.
 
   (** m + mat0 = m *)
-  Lemma madd_0_r : forall {r c} (m : mat r c), m + mat0 Azero r c == m. 
+  Lemma madd_0_r : forall {r c} (m : mat r c), m + mat0 Azero r c == m.
   Proof.
     lma. monoid_simpl.
   Qed.
-  
-  (** Get element of addition with two matrics equal to additon of 
+
+  (** Get element of addition with two matrics equal to additon of
       corresponded elements. *)
   Lemma madd_nth : forall {r c} (m1 m2 : mat r c) i j,
       ((m1 + m2)%mat ! i ! j == (m1!i!j) + (m2!i!j))%A.
@@ -592,9 +592,9 @@ Section malg.
     - autorewrite with list; auto.
     - apply ladd_length; autorewrite with list; auto.
   Qed.
-  
+
   (** *** Matrix opposition *)
-  
+
   Definition mopp {r c} (m : mat r c) : mat r c :=
     mk_mat (fun i j => - (m$i$j)).
   Notation "- a" := (mopp a) : mat_scope.
@@ -604,10 +604,10 @@ Section malg.
   Proof.
     lma. unfold mopp. apply group_inv_inv.
   Qed.
-  
-  
+
+
   (** *** Matrix subtraction *)
-  
+
   Definition msub {r c} (m1 m2 : mat r c) : mat r c := m1 + (-m2).
   Infix "-" := msub : mat_scope.
 
@@ -652,17 +652,17 @@ Section malg.
   (** *** Below, we need a ring structure *)
   Context `{R : Ring A Aadd Azero Aopp Amul Aone Aeq}.
   Infix "*" := Amul : A_scope.
-  
+
   Add Ring ring_inst : make_ring_theory.
-  
-  
+
+
   (** *** Scalar multiplication of matrix *)
 
   (** Left scalar multiplication of matrix *)
   Definition mcmul {r c} (a : A) (m : mat r c) : mat r c :=
     mk_mat (fun i j => (a * m$i$j)).
   Infix "c*" := mcmul : mat_scope.
-  
+
   (** Right scalar multiplication of matrix *)
   Definition mmulc {r c} (m : mat r c) (a : A) : mat r c :=
     mk_mat (fun i j => (m$i$j * a)).
@@ -713,12 +713,12 @@ Section malg.
   Proof. lma. Qed.
 
   (** a c* (m1 + m2) = (a c* m1) + (a c* m2) *)
-  Lemma mcmul_add_distr_l : forall {r c} (a : A) (m1 m2 : mat r c), 
+  Lemma mcmul_add_distr_l : forall {r c} (a : A) (m1 m2 : mat r c),
       a c* (m1 + m2) == (a c* m1) + (a c* m2).
   Proof. lma. Qed.
-  
+
   (** (a + b) c* m = (a c* m) + (b c* m) *)
-  Lemma mcmul_add_distr_r : forall {r c} (a b : A) (m : mat r c), 
+  Lemma mcmul_add_distr_r : forall {r c} (a b : A) (m : mat r c),
       (a + b)%A c* m == (a c* m) + (b c* m).
   Proof. lma. Qed.
 
@@ -730,7 +730,7 @@ Section malg.
   Infix "*" := mmul : mat_scope.
 
   (** (m1 * m2) * m3 = m1 * (m2 * m3) *)
-  Lemma mmul_assoc : forall {r c s t : nat} (m1 : mat r c) (m2 : mat c s) (m3: mat s t), 
+  Lemma mmul_assoc : forall {r c s t : nat} (m1 : mat r c) (m2 : mat c s) (m3: mat s t),
       (m1 * m2) * m3 == m1 * (m2 * m3).
   Proof.
     lma.
@@ -742,14 +742,14 @@ Section malg.
   Qed.
 
   (** m1 * (m2 + m3) = m1 * m2 + m1 * m3 *)
-  Lemma mmul_add_distr_l : forall {r c s : nat} (m1 : mat r c) (m2 m3 : mat c s), 
+  Lemma mmul_add_distr_l : forall {r c s : nat} (m1 : mat r c) (m2 m3 : mat c s),
       m1 * (m2 + m3) == m1 * m2 + m1 * m3.
   Proof.
     lma. unfold mmul,mnth,madd.
     rewrite <- seqsum_add. apply seqsum_eq; intros. ring.
     apply agroupComm.
   Qed.
-  
+
   (** (m1 + m2) * m3 = m1 * m3 + m2 * m3 *)
   Lemma mmul_add_distr_r : forall {r c s : nat} (m1 m2 : mat r c) (m3 : mat c s),
       (m1 + m2) * m3 == m1 * m3 + m2 * m3.
@@ -788,23 +788,23 @@ Section malg.
     - rewrite Nat.eqb_refl. ring.
     - intros. bdestruct (j0 =? j). lia. ring.
   Qed.
-  
+
   (* a c* (m1 * m2) = (a c* m1) * m2. *)
-  Lemma mcmul_mul_assoc : forall {r c s} (a : A) (m1 : mat r c) (m2 : mat c s), 
+  Lemma mcmul_mul_assoc : forall {r c s} (a : A) (m1 : mat r c) (m2 : mat c s),
       a c* (m1 * m2) == (a c* m1) * m2.
   Proof.
     lma. unfold mcmul,mmul.
     rewrite seqsum_cmul_l. apply seqsum_eq; intros; ring.
   Qed.
-  
+
   (** m1 * (a c* m2) = a c* (m1 * m2). *)
-  Lemma mcmul_mul_perm : forall {r c s} (a : A) (m1 : mat r c) (m2 : mat c s), 
+  Lemma mcmul_mul_perm : forall {r c s} (a : A) (m1 : mat r c) (m2 : mat c s),
       a c* (m1 * m2) == m1 * (a c* m2).
   Proof.
     lma. unfold mcmul,mmul.
     rewrite seqsum_cmul_l. apply seqsum_eq; intros; ring.
   Qed.
-  
+
 End malg.
 
 Global Hint Unfold
@@ -828,7 +828,7 @@ Global Hint Unfold
 Section t2m_m2t.
   Context `{Equiv_Aeq : Equivalence A Aeq} {Azero:A}.
   (* Notation "m ! i ! j " := (mnth (Azero:=Azero) m i j) : mat_scope. *)
-  
+
   (** Tuples 3x3 -> mat_3x3 *)
   Definition t2m_3x3 (t : @T_3x3 A) : @mat A 3 3.
   Proof.
@@ -858,7 +858,7 @@ Section trace.
   (* Notation "m ! i ! j " := (mnth (Azero:=Azero) m i j) : mat_scope. *)
 
   (** Trace *)
-  Definition trace {n : nat} (m : smat n) := 
+  Definition trace {n : nat} (m : smat n) :=
     seqsum (Aadd:=Aadd)(Azero:=Azero) (fun i => m$i$i) n.
 
 End trace.
@@ -886,10 +886,10 @@ Section matrix_inversion.
   Notation mat1 := (mat1 Azero Aone).
   Notation l2m := (@l2m A Azero _ _).
 
-  
+
   (** *** Definition of determinant *)
   Section det_def.
-    
+
     (** Get the sub square matrix which remove r-th row and c-th column
         from a square matrix. *)
     Definition submat {n} (m : @smat A (S n)) (r c : nat) : smat n :=
@@ -898,7 +898,7 @@ Section matrix_inversion.
            let i' := (if ltb i r then i else S i) in
            let j' := (if ltb j c then j else S j) in
            m $ i' $ j').
-    
+
     (* Determinant of a square matrix (original definition) *)
     (* Variable a b c : A. *)
     (* Compute perm 0 (seq 0 3). *)
@@ -929,7 +929,7 @@ Section matrix_inversion.
     (*   fold_left Aadd (map (fun l => item_of_det m l) (perm 0 (seq 0 n))) Azero. *)
 
     (* Compute det_orig m. *)
-    
+
     (* Compute fold_left Amul [a00;a01;a02]. *)
     (* Compute fold_left Aadd. *)
 
@@ -950,7 +950,7 @@ Section matrix_inversion.
 
   End det_def.
 
-  
+
   (** Prove a proposition such as:
       "~(det m == 0) -> ~(xxx = 0)"
       or
@@ -977,7 +977,7 @@ Section matrix_inversion.
     Proof.
       intros. cbv. ring.
     Qed.
-    
+
     (** det m <> 0 <-> det_exp <> 0 *)
     Lemma det_1_1_neq0_iff : forall (m : smat 1),
         ~ (det m == Azero)%A <->  ~ (m$0$0 == Azero)%A.
@@ -1003,8 +1003,8 @@ Section matrix_inversion.
 
     (** Determinant of a matrix of dimension-3 *)
     Definition det_3_3 (m : smat 3) :=
-      (m$0$0 * m$1$1 * m$2$2 - m$0$0 * m$1$2 * m$2$1 - 
-         m$0$1 * m$1$0 * m$2$2 + m$0$1 * m$1$2 * m$2$0 + 
+      (m$0$0 * m$1$1 * m$2$2 - m$0$0 * m$1$2 * m$2$1 -
+         m$0$1 * m$1$0 * m$2$2 + m$0$1 * m$1$2 * m$2$0 +
          m$0$2 * m$1$0 * m$2$1 - m$0$2 * m$1$1 * m$2$0)%A.
 
     (** det_3_3 m = det m *)
@@ -1012,12 +1012,12 @@ Section matrix_inversion.
     Proof.
       intros. cbv. ring.
     Qed.
-    
+
     (** det m <> 0 <-> det_exp <> 0 *)
     Lemma det_3_3_neq0_iff : forall (m : smat 3),
         ~ (det m == Azero)%A <->
-          ~(m$0$0 * m$1$1 * m$2$2 - m$0$0 * m$1$2 * m$2$1 - 
-              m$0$1 * m$1$0 * m$2$2 + m$0$1 * m$1$2 * m$2$0 + 
+          ~(m$0$0 * m$1$1 * m$2$2 - m$0$0 * m$1$2 * m$2$1 -
+              m$0$1 * m$1$0 * m$2$2 + m$0$1 * m$1$2 * m$2$0 +
               m$0$2 * m$1$0 * m$2$1 - m$0$2 * m$1$1 * m$2$0 == Azero)%A.
     Proof.
       intros. split; intros; det_neq0_imply_neq0.
@@ -1030,14 +1030,14 @@ Section matrix_inversion.
   (** That is: adj(A)[i,j] = algebraic remainder of A[j,i]. *)
   Section adj.
 
-    Definition madj {n} : smat n -> smat n := 
+    Definition madj {n} : smat n -> smat n :=
       match n with
-      | O => fun m => m 
+      | O => fun m => m
       | S n' =>
           fun m =>
             mk_mat (fun i j =>
                       let s := if Nat.even (i + j) then Aone else (-Aone)%A in
-                      let d := det (submat m j i) in 
+                      let d := det (submat m j i) in
                       (s * d)%A)
       end.
 
@@ -1054,20 +1054,20 @@ Section matrix_inversion.
 
   (** *** Cramer rule *)
   Section cramer_rule.
-    
+
     (** Exchange one column of a square matrix *)
     Definition mchgcol {n} (m : @smat A n) (k : nat) (v : mat n 1) : smat n :=
       mk_mat (fun i j => if (Nat.eqb j k) then (v$i$0)%nat else m$i$j).
-    
+
     (** Cramer rule, which can slving the equation with form of A*x=b.
       Note, the result is valid only when D is not zero *)
     Definition cramerRule {n} (A : smat n) (b : mat n 1) : mat n 1 :=
       let D := det A in
       mk_mat (fun i j => let Di := det (mchgcol A i b) in (Di / D)).
-    
+
   End cramer_rule.
 
-  
+
   (** *** Matrix Inversion *)
   Section inv.
 
@@ -1085,7 +1085,7 @@ Section matrix_inversion.
         (* - unfold minv in *. *)
     Abort.
 
-    
+
     (* ======================================================================= *)
     (** ** Inversion matrix of dimension-1 *)
     Definition inv_1_1 (m : smat 1) : smat 1 :=
@@ -1146,7 +1146,7 @@ Section matrix_inversion.
         (* det_neq0_imply_neq0. *)
         reverse_neq0_neq0; lia.
     Qed.
-    
+
     (** inv_2_2 m * m = mat1 *)
     Lemma inv_2_2_correct_l : forall (m : smat 2),
         ~(det m == Azero)%A -> (inv_2_2 m) * m == mat1 2.
@@ -1155,7 +1155,7 @@ Section matrix_inversion.
         (* det_neq0_imply_neq0. *)
         reverse_neq0_neq0; lia.
     Qed.
-    
+
     (** m * inv_2_2 m = mat1 *)
     Lemma inv_2_2_correct_r : forall (m : smat 2),
         ~(det m == Azero)%A -> m * (inv_2_2 m) == mat1 2.
@@ -1164,7 +1164,7 @@ Section matrix_inversion.
         (* det_neq0_imply_neq0. *)
         reverse_neq0_neq0; lia.
     Qed.
-    
+
     (* ======================================================================= *)
     (** ** Inversion matrix of dimension-3 *)
     (* Note, this formula could be provided from matlab, thus avoiding manual work *)
@@ -1183,7 +1183,7 @@ Section matrix_inversion.
          [[(a11*a22 - a12*a21)/d; -(a01*a22 - a02*a21)/d; (a01*a12 - a02*a11)/d];
           [-(a10*a22 - a12*a20)/d; (a00*a22 - a02*a20)/d; -(a00*a12 - a02*a10)/d];
           [(a10*a21 - a11*a20)/d; -(a00*a21 - a01*a20)/d; (a00*a11 - a01*a10)/d]])%A.
-    
+
     (** det m <> 0 -> inv_3_3 m = inv m *)
     Lemma inv_3_3_eq_inv : forall m, ~(det m == Azero)%A -> inv_3_3 m == minv m.
     Proof.
@@ -1192,7 +1192,7 @@ Section matrix_inversion.
       (*   reverse_neq0_neq0; lia. *)
       (* Qed. *)
       Admitted. (* because compile too slow *)
-    
+
     (** inv_3_3 m * m = mat1 *)
     Lemma inv_3_3_correct_l : forall (m : smat 3),
         ~(det m == Azero)%A -> (inv_3_3 m) * m == mat1 3.
@@ -1202,7 +1202,7 @@ Section matrix_inversion.
       (*   reverse_neq0_neq0; lia. *)
       (* Qed. *)
       Admitted. (* because compile too slow *)
-    
+
     (** m * inv_3_3 m = mat1 *)
     Lemma inv_3_3_correct_r : forall (m : smat 3),
         ~(det m == Azero)%A -> m * (inv_3_3 m) == mat1 3.
@@ -1212,7 +1212,7 @@ Section matrix_inversion.
       (*   reverse_neq0_neq0; lia. *)
       (* Qed. *)
       Admitted. (* because compile too slow *)
-    
+
     (* ======================================================================= *)
     (** ** Direct compute inversion of a symbol matrix of 1/2/3rd order. *)
     Section FindFormula.
@@ -1226,7 +1226,7 @@ Section matrix_inversion.
       (* Compute (m2l (minv m3)). *)
       (* Although this is correct, but the expression is too long. *)
       (* We want to simplify it with RAST *)
-      
+
     End FindFormula.
 
   End inv.
@@ -1254,7 +1254,7 @@ Section gauss_elimination.
   Notation mat := (@mat A).
 
   (** *** 初等行变换 (brt: Basic Row Transform) *)
-  
+
   (** 交换两行 *)
   Definition brt_swap {r c} (ri rj : nat) : mat r c :=
     mk_mat (fun i j =>
@@ -1308,114 +1308,113 @@ Module Test.
 End Test.
 
 
-(*   
+(*
   (* ==================================== *)
   (** ** Matrix Simplification *)
 
-  Ltac unify_matrix_dims tac := 
-    try reflexivity; 
-    repeat (apply f_equal_gen; try reflexivity; 
+  Ltac unify_matrix_dims tac :=
+    try reflexivity;
+    repeat (apply f_equal_gen; try reflexivity;
             try (is_nat_equality; tac)).
 
   Ltac restore_dims_rec A :=
      match A with
   (* special cases *)
-    | ?X * I _          => let A' := restore_dims_rec A in 
-                          match type of A' with 
-                          | mat ?m' ?n' => 
+    | ?X * I _          => let A' := restore_dims_rec A in
+                          match type of A' with
+                          | mat ?m' ?n' =>
                             constr:(@mmul m' n' n' A' (mat1 n'))
                           end
-    | I _ * ?B          => let B' := restore_dims_rec B in 
-                          match type of B' with 
-                          | mat ?n' ?o' => 
+    | I _ * ?B          => let B' := restore_dims_rec B in
+                          match type of B' with
+                          | mat ?n' ?o' =>
                             constr:(@mmul n' n' o' (mat1 n')  B')
                           end
-    | ?X * @mat0 ?n ?n  => let A' := restore_dims_rec A in 
-                          match type of A' with 
-                          | mat ?m' ?n' => 
+    | ?X * @mat0 ?n ?n  => let A' := restore_dims_rec A in
+                          match type of A' with
+                          | mat ?m' ?n' =>
                             constr:(@mmul m' n' n' A' (@mat0 n' n'))
                           end
-    | @mat0 ?n ?n * ?B  => let B' := restore_dims_rec B in 
-                          match type of B' with 
-                          | mat ?n' ?o' => 
+    | @mat0 ?n ?n * ?B  => let B' := restore_dims_rec B in
+                          match type of B' with
+                          | mat ?n' ?o' =>
                             constr:(@mmul n' n' o' (@mat0 n' n') B')
                           end
-    | ?X * @mat0 ?n ?o  => let A' := restore_dims_rec A in 
-                          match type of A' with 
-                          | mat ?m' ?n' => 
+    | ?X * @mat0 ?n ?o  => let A' := restore_dims_rec A in
+                          match type of A' with
+                          | mat ?m' ?n' =>
                             constr:(@mmul m' n' o A' (@mat0 n' o))
                           end
-    | @mat0 ?m ?n * ?B  => let B' := restore_dims_rec B in 
-                          match type of B' with 
-                          | mat ?n' ?o' => 
+    | @mat0 ?m ?n * ?B  => let B' := restore_dims_rec B in
+                          match type of B' with
+                          | mat ?n' ?o' =>
                             constr:(@mmul n' n' o' (@mat0 m n') B')
                           end
-    | ?X + @mat0 ?m ?n => let A' := restore_dims_rec A in 
-                          match type of A' with 
-                          | mat ?m' ?n' => 
+    | ?X + @mat0 ?m ?n => let A' := restore_dims_rec A in
+                          match type of A' with
+                          | mat ?m' ?n' =>
                             constr:(@madd m' n' A' (@mat0 m' n'))
                           end
-    | @mat0 ?m ?n + ?B => let B' := restore_dims_rec B in 
-                          match type of B' with 
-                          | mat ?m' ?n' => 
+    | @mat0 ?m ?n + ?B => let B' := restore_dims_rec B in
+                          match type of B' with
+                          | mat ?m' ?n' =>
                             constr:(@madd m' n' (@mat0 m' n') B')
                           end
   (* general cases *)
-    | ?X = ?B  => let A' := restore_dims_rec A in 
-                  let B' := restore_dims_rec B in 
-                  match type of A' with 
+    | ?X = ?B  => let A' := restore_dims_rec A in
+                  let B' := restore_dims_rec B in
+                  match type of A' with
                   | mat ?m' ?n' => constr:(@meq m' n' A' B')
                     end
-    | ?X * ?B   => let A' := restore_dims_rec A in 
-                  let B' := restore_dims_rec B in 
-                  match type of A' with 
+    | ?X * ?B   => let A' := restore_dims_rec A in
+                  let B' := restore_dims_rec B in
+                  match type of A' with
                   | mat ?m' ?n' =>
-                    match type of B' with 
+                    match type of B' with
                     | mat ?n'' ?o' => constr:(@mmul m' n' o' A' B')
                     end
-                  end 
-    | ?X + ?B => let A' := restore_dims_rec A in 
-                 let B' := restore_dims_rec B in 
-                 match type of A' with 
+                  end
+    | ?X + ?B => let A' := restore_dims_rec A in
+                 let B' := restore_dims_rec B in
+                 match type of A' with
                  | mat ?m' ?n' =>
-                   match type of B' with 
+                   match type of B' with
                    | mat ?m'' ?n'' => constr:(@madd m' n' A' B')
                    end
                  end
-    | ?c * ?X => let A' := restore_dims_rec A in 
+    | ?c * ?X => let A' := restore_dims_rec A in
                  match type of A' with
                  | mat ?m' ?n' => constr:(@mcmul m' n' c A')
                  end
     (* Handle functions applied to matrices *)
-    | ?f ?X    => let f' := restore_dims_rec f in 
-                 let A' := restore_dims_rec A in 
+    | ?f ?X    => let f' := restore_dims_rec f in
+                 let A' := restore_dims_rec A in
                  constr:(f' A')
     (* default *)
     | ?X       => A
      end.
 
-  Ltac restore_dims tac := 
+  Ltac restore_dims tac :=
     match goal with
-    | |- ?X      => let A' := restore_dims_rec A in 
+    | |- ?X      => let A' := restore_dims_rec A in
                   replace A with A' by unify_matrix_dims tac
     end.
 
   Tactic Notation "restore_dims" tactic(tac) := restore_dims tac.
 
-  Tactic Notation "restore_dims" := 
+  Tactic Notation "restore_dims" :=
     restore_dims (try ring; unify_pows_two; simpl; lia).
 
   (* Why this name? U_db : User database *)
-  Global Hint Unfold madd mmul mcmul mat1 : U_db. 
+  Global Hint Unfold madd mmul mcmul mat1 : U_db.
 
   Hint Rewrite @mmul_1_l @mmul_1_r @mcmul_1_l @mat1_trans_eq : M_db_light.
   Hint Rewrite @mmul_0_l @mmul_0_r @madd_0_l @madd_0_r
     @mcmul_0_l @mcmul_0_r @mat0_trans_eq : M_db_light.
 
-  (* I don't like always doing restore_dims first, but otherwise sometimes leaves 
+  (* I don't like always doing restore_dims first, but otherwise sometimes leaves
      unsolvable WF_Matrix goals. *)
   Ltac Msimpl_light := restore_dims; autorewrite with M_db_light.
 
   Ltac Msimpl := restore_dims; autorewrite with M_db_light.
  *)
-

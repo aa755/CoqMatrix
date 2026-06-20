@@ -6,7 +6,7 @@
   purpose   : Vector Theory implemented with SafeNatFun (no Module)
   author    : ZhengPu Shi
   date      : 2021.12
-  
+
   remark    :
   1. This is safe version of NatFun, which corrected the shape problem
  *)
@@ -27,7 +27,7 @@ Open Scope vec_scope.
 (** * Basic vector theory *)
 
 Section basic_vectory_theory.
-  
+
   Context `{Equiv_Aeq : Equivalence A Aeq} {Azero:A}.
   Infix "==" := (Aeq) : A_scope.
   Infix "==" := (eqlistA Aeq) : list_scope.
@@ -53,14 +53,14 @@ Section basic_vectory_theory.
   Qed.
 
   (** Get element of vector (unsafe) *)
-  Notation "v $ i " := (matf v i 0) : vec_scope.
-  
+  Notation "v $$ i " := (matf v i 0) (at level 20): vec_scope.
+
   (** Get element of vector (safe) *)
   Definition vnth {n} (v : vec n) i : A := v!i!0.
   Notation "v ! i " := (vnth v i) : vec_scope.
 
   Lemma vnth_eq_vnth_raw : forall {n : nat} (v : vec n),
-      (forall i, i < n -> v!i == v$i)%A.
+      (forall i, i < n -> v!i == v$$i)%A.
   Proof.
     intros. unfold vnth. apply mnth_eq_mnth_raw; auto.
   Qed.
@@ -81,16 +81,16 @@ Section basic_vectory_theory.
 
   (** vcons *)
   Definition vcons {n} (a : A) (v : vec n) : vec (S n) :=
-    mk_vec (fun i => match i with 0 => a | S i' => v $ i' end).
+    mk_vec (fun i => match i with 0 => a | S i' => v $$ i' end).
 
   Lemma vcons_spec : forall n a (v : vec n) i,
-      ((vcons a v) $ 0 == a)%A /\ (i < n -> v $ i == (vcons a v) $ (S i))%A.
+      ((vcons a v) $$ 0 == a)%A /\ (i < n -> v $$ i == (vcons a v) $$ (S i))%A.
   Proof.
     intros. unfold vcons. split.
     - intros. solve_mnth.
     - solve_mnth.
   Qed.
-    
+
 
   (** Get a vector from a given vector by remove one element *)
   Definition vremove {n : nat} (v : vec (S n)) (k : nat) : vec n :=
@@ -102,7 +102,7 @@ Section basic_vectory_theory.
   (* Definition v2l {n} (v : vec n) : list A := @Matrix.mcol _ n 1 0 v. *)
   (* Definition l2v {n} (l : list A) : vec n := l2m (Azero:=Azero) (row2col l). *)
 
-  Definition v2l {n} (v : vec n) : list A := map (fun i : nat => v $ i) (seq 0 n).
+  Definition v2l {n} (v : vec n) : list A := map (fun i : nat => v $$ i) (seq 0 n).
 
   Definition l2v n (l : list A) : vec n :=
     mk_mat (fun i j => if (i <? n) && (j =? 0) then nth i l Azero else Azero).
@@ -110,7 +110,7 @@ Section basic_vectory_theory.
   (** list of vector to dlist *)
   Definition vl2dl {n} (l : list (vec n)) : list (list A) :=
     map v2l l.
-    
+
 
   Lemma v2l_length : forall {n} (v : vec n), length (v2l v) = n.
   Proof.
@@ -133,7 +133,7 @@ Section basic_vectory_theory.
     unfold l2v,v2l. simpl. lma.
     rewrite ?nth_map_seq; auto.
     rewrite Nat.add_0_r. easy.
-  Qed. 
+  Qed.
 
   (* ==================================== *)
   (** ** Make concrete vector *)
@@ -150,9 +150,9 @@ Section basic_vectory_theory.
   Definition t2v_4 (t : @T4 A) : vec 4 :=
     let '(a,b,c,d) := t in l2v 4 [a;b;c;d].
 
-  Definition v2t_2 (v : vec 2) : @T2 A := (v$0, v$1).
-  Definition v2t_3 (v : vec 3) : @T3 A := (v$0, v$1, v$2).
-  Definition v2t_4 (v : vec 4) : @T4 A := (v$0, v$1, v$2, v$3).
+  Definition v2t_2 (v : vec 2) : @T2 A := (v$$0, v$$1).
+  Definition v2t_3 (v : vec 3) : @T3 A := (v$$0, v$$1, v$$2).
+  Definition v2t_4 (v : vec 4) : @T4 A := (v$$0, v$$1, v$$2, v$$3).
 
   Lemma v2t_t2v_id_2 : forall (t : A * A), v2t_2 (t2v_2 t) = t.
   Proof.
@@ -186,35 +186,35 @@ Section basic_vectory_theory.
     (* (** Vector type *) *)
     (* Definition vecr n := @mat A 1 n. *)
     (* Definition vecc n := @mat A n 1. *)
-    
+
     (** Construct a matrix with a vector and a matrix by row *)
     Definition mconsr {r c} (v : vec c) (m : mat r c) : mat (S r) c :=
       mk_mat (fun i j => match i with
-                         | O => v $ j
+                         | O => v $$ j
                          | S i' => m $ i' $ j
                          end).
-    
+
     (** Construct a matrix with a vector and a matrix by column *)
     Definition mconsc {r c} (v : vec r) (m : mat r c) : mat r (S c) :=
       mk_mat (fun i j => match j with
-                         | O => v $ i
+                         | O => v $$ i
                          | S j' => m $ i $ j'
                          end).
-    
+
     (* (** Equality of two forms of ConstructByRow *) *)
     (* Lemma mconsr_eq {r c} (v : vecr c) (m : @mat A r c) : mconsr v m == (v, m). *)
     (* Proof. unfold mconsr. auto. Qed. *)
-    
+
     (* (** Construct a matrix by rows with the matrix which row number is 0 *) *)
     (* Lemma mconsr_mr0 : forall {n} (v : @vec A n) (m : @mat A 0 n), *)
     (*   mconsr v m = [v]. *)
     (* Proof. intros. destruct m. unfold mconsr. auto. Qed. *)
-    
+
     (* (** Construct a matrix by rows with the matrix which row column is 0 *) *)
     (* Lemma mconsr_mc0 : forall {n} (v : @vec A 0) (m : @mat A n 0), *)
     (*   mconsr v m = (tt, m). *)
     (* Proof. intros. destruct v. unfold mconsr. auto. Qed. *)
-    
+
     (* (** Construct a matrix by columns with the matrix which row number is 0 *) *)
     (* Lemma mconsc_mr0 : forall {n} (v : @vec A 0) (m : @vec (@vec A n) 0), *)
     (*   mconsc v m = tt. *)
@@ -224,7 +224,7 @@ Section basic_vectory_theory.
 
 End basic_vectory_theory.
 Arguments l2v {A}.
-Notation "v $ i " := (matf v i 0) : vec_scope.
+Notation "v $$ i " := (matf v i 0) (at level 20): vec_scope.
 
 Section test.
   Notation "v ! i " := (vnth (Azero:=0) v i) : vec_scope.
@@ -259,14 +259,14 @@ Section ring_vector_theory.
 
   (** Assert that a vector is an non-zero vector. *)
   Definition vnonzero {n} (v : vec n) : Prop := ~(vzero v).
-  
+
   (** vec0 is equal to mat0 with column 1 *)
   Lemma vec0_eq_mat0 : forall n, vec0 == mat0 Azero n 1.
   Proof.
     intros. easy.
   Qed.
-  
-  
+
+
   (** *** Vector addition *)
 
   Definition vadd {n} (v1 v2 : vec n) : vec n := madd (Aadd:=Aadd) v1 v2.
@@ -296,9 +296,9 @@ Section ring_vector_theory.
     intros. apply madd_0_r.
   Qed.
 
-  
+
   (** *** Vector opposite *)
-  
+
   Definition vopp {n} (v : vec n) : vec n := mopp (Aopp:=Aopp) v.
   Notation "- v" := (vopp v) : vec_scope.
 
@@ -307,7 +307,7 @@ Section ring_vector_theory.
   Proof.
     intros. apply madd_opp.
   Qed.
-  
+
 
   (** *** Vector subtraction *)
 
@@ -318,7 +318,7 @@ Section ring_vector_theory.
   (** *** Below, we need a ring structure *)
   Context `{R : Ring A Aadd Azero Aopp Amul Aone Aeq}.
   Infix "*" := Amul : A_scope.
-  
+
   Add Ring ring_inst : make_ring_theory.
 
   (** *** Vector scalar multiplication *)
@@ -354,7 +354,7 @@ Section ring_vector_theory.
   Qed.
 
   (** a c* (v1 + v2) = (a c* v1) + (a c* v2) *)
-  Lemma vcmul_add_distr_r : forall {n} a (v1 v2 : vec n), 
+  Lemma vcmul_add_distr_r : forall {n} a (v1 v2 : vec n),
       a c* (v1 + v2) == (a c* v1) + (a c* v2).
   Proof.
     intros. apply mcmul_add_distr_l.
@@ -372,13 +372,13 @@ Section ring_vector_theory.
     intros. apply mcmul_0_l.
   Qed.
 
-  
+
   (** *** Vector dot product *)
-  
+
   (** dot production of two vectors. *)
   Definition vdot {n : nat} (v1 v2 : vec n) : A :=
-    fold_left Aadd (map (fun i => v1$i * v2$i) (seq 0 n)) Azero.
-  
+    fold_left Aadd (map (fun i => v1$$i * v2$$i) (seq 0 n)) Azero.
+
   Infix "⋅" := vdot : vec_scope.
 
   (** vdot is a proper morphism respect to Aeq *)
@@ -428,7 +428,7 @@ Section test.
   Import ZArith.
   Open Scope Z_scope.
   Open Scope vec_scope.
-  
+
   Infix "+" := (vadd (Aadd:=Z.add)) : vec_scope.
   Notation "- v" := (vopp (Aopp:=Z.opp) v) : vec_scope.
   Infix "-" := (vsub (Aadd:=Z.add)(Aopp:=Z.opp)) : vec_scope.
@@ -453,7 +453,7 @@ End test.
 Section decidable_vector_theory.
 
   Context `{Dec_Aeq : @Decidable A Aeq} {Azero:A}.
-  
+
   Open Scope mat_scope.
   Open Scope vec_scope.
 
@@ -469,33 +469,33 @@ Section decidable_vector_theory.
   Proof.
     intros. apply veq_dec.
   Qed.
-  
+
 End decidable_vector_theory.
 
 
 (** ** Others, later ... *)
-(* 
+(*
 
   Lemma vec_eq_vcmul_imply_coef_neq0 : forall {n} (v1 v2 : V n) k,
     vnonzero v1 -> vnonzero v2 -> v1 = k c* v2 -> k <> X0.
   Proof.
     intros. intro. subst. rewrite vcmul_0_l in H. destruct H. easy.
   Qed.
-  
+
   (* ==================================== *)
   (** ** 2-dim vector operations *)
 
   Definition vlen2 (v : V 2) : X :=
     let '(x,y) := v2t_2 v in
       (x * x + y * y)%X.
-  
+
   (* ==================================== *)
   (** ** 3-dim vector operations *)
 
   Definition vlen3 (v : V 3) : X :=
     let '(x,y,z) := v2t_3 v in
       (x * x + y * y + z * z)%X.
-      
+
   Definition vdot3 (v0 v1 : V 3) : X :=
     let '(a0,b0,c0) := v2t_3 v0 in
     let '(a1,b1,c1) := v2t_3 v1 in

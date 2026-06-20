@@ -6,12 +6,12 @@
   purpose   : Basic configuration (Library, Notations, Warning, etc.)
   author    : ZhengPu Shi
   date      : 2022.06
-  
+
   remark    :
   1. Basic libraries in whole project
   3. Reserved notations for consistence.
-    https://coq.inria.fr/distrib/V8.13.2/refman/language/coq-library.html 
-  3. Eliminate some warning.  
+    https://coq.inria.fr/distrib/V8.13.2/refman/language/coq-library.html
+  3. Eliminate some warning.
     https://coq.inria.fr/distrib/V8.13.2/refman/user-extensions/
     syntax-extensions.html?highlight=warning
   4. Customized tactics.
@@ -19,7 +19,7 @@
 
 
 (* ######################################################################### *)
-(** * Basic libraries *) 
+(** * Basic libraries *)
 
 Require Export Coq.Classes.Morphisms.     (* respectful, ==> *)
 Require Export Coq.Setoids.Setoid.        (*  *)
@@ -52,7 +52,7 @@ Reserved Infix    "/"       (at level 40, left associativity).
 Reserved Infix    "c*"      (at level 40, left associativity).
 Reserved Infix    "*c"      (at level 40, left associativity).
 Reserved Infix    "\o"      (at level 50, no associativity).
-Reserved Infix    "⋅"       (at level 40, no associativity).
+Reserved Infix    "⋅"       (at level 50, left associativity).
 Reserved Notation "- a"     (at level 35, right associativity).
 Reserved Notation "/ a"     (at level 35, right associativity).
 Reserved Notation "a \T"    (at level 34, left associativity).
@@ -64,9 +64,8 @@ Reserved Notation "m1 @ m2" (at level 30, no associativity).
 Reserved Notation "m ! i ! j"  (at level 20, i at next level).
 Reserved Notation "v ! i"      (at level 20, i at next level).
 (* unsafe access (developer must give valid index) *)
+Reserved Notation "v $ i"      (at level 65, right associativity, only parsing).
 Reserved Notation "m $ i $ j"  (at level 20, i at next level).
-Reserved Notation "v $ i"      (at level 20, i at next level).
-
 
 
 (* ######################################################################### *)
@@ -83,8 +82,8 @@ Reserved Notation "v $ i"      (at level 20, i at next level).
 Global Ltac gd k := generalize dependent k.
 
 (* repeat split *)
-Ltac ssplit := 
-  repeat 
+Ltac ssplit :=
+  repeat
   match goal with
   | |- _ /\ _ => split
   end.
@@ -138,7 +137,7 @@ Infix "<>?" := (fun a b => sumbool_not _ _ (a ==? b)).
 
 Section Instances.
   Import Nat Arith ZArith QArith Qcanon Reals SetoidList.
-  
+
   Global Instance Dec_NatEq : Dec (@eq nat).
   Proof. constructor. apply Nat.eq_dec. Defined.
 
@@ -179,7 +178,7 @@ Section Dec_theory.
   Infix "==" := Aeq.
 
   (** Tips: these theories are useful for R type *)
-  
+
   (** Calculate equality to boolean, with the help of equality decidability *)
   Definition Aeqb (a b : A) : bool := if a ==? b then true else false.
   Infix "=?" := Aeqb.
@@ -235,4 +234,3 @@ Open Scope mat.
 Declare Scope vec_scope.
 Delimit Scope vec_scope with vec.
 Open Scope vec_scope.
-
